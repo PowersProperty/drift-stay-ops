@@ -547,4 +547,9 @@ function authScreen(msg){
   try{await loadAll();render();}
   catch(e){
     if(MODE==='shared')authScreen('Connected, but could not load data. Did you run the SQL setup? ('+e.message+')');
-    else $('#
+    else $('#app').innerHTML='<div class="card">Error loading: '+e.message+'</div>';
+  }
+})();
+</script>
+</body>
+</html>
