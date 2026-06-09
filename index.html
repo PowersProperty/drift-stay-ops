@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#0e7490" />
+<title>Drift &amp; Stay Ops</title>
+<style>
+  :root{
+    --bg:#f3f6f8; --card:#ffffff; --ink:#0f2730; --muted:#5b7280; --line:#e2e9ed;
+    --teal:#0e7490; --teal-d:#0b5a70; --sand:#e9dcc3; --good:#1c8a5a; --warn:#c9851b; --bad:#c0392b;
+    --shadow:0 1px 3px rgba(16,40,48,.08),0 6px 18px rgba(16,40,48,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:var(--teal)}
+  #app{max-width:760px;margin:0 auto;padding:0 14px 96px}
+  header.top{position:sticky;top:0;z-index:20;background:var(--teal);color:#fff;
+    margin:0 -14px 14px;padding:max(12px,env(safe-area-inset-top)) 16px 12px;box-shadow:var(--shadow)}
+  header.top h1{margin:0;font-size:18px;letter-spacing:.2px;display:flex;align-items:center;gap:8px}
+  header.top .sub{font-size:12px;opacity:.85;margin-top:2px}
+  header.top .modepill{font-size:11px;background:rgba(255,255,255,.18);padding:3px 8px;border-radius:999px;font-weight:600}
+  .row{display:flex;gap:10px}.row.wrap{flex-wrap:wrap}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:var(--shadow);margin-bottom:12px}
+  .card h2{margin:0 0 10px;font-size:15px}
+  .muted{color:var(--muted)}
+  .small{font-size:12.5px}
+  .pill{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px}
+  .pill.over{background:#fbe4e0;color:var(--bad)} .pill.soon{background:#fdf0d8;color:var(--warn)}
+  .pill.ok{background:#dff2e8;color:var(--good)} .pill.open{background:#fbe4e0;color:var(--bad)}
+  .pill.resolved{background:#e7edf1;color:var(--muted)} .pill.unit{background:var(--sand);color:#6b5a32}
+  button{font:inherit;cursor:pointer;border:none;border-radius:11px;padding:11px 14px;font-weight:600}
+  .btn{background:var(--teal);color:#fff} .btn:active{background:var(--teal-d)}
+  .btn.ghost{background:#eef3f5;color:var(--teal)} .btn.sm{padding:7px 11px;font-size:13px;border-radius:9px}
+  .btn.block{width:100%} .btn.done{background:var(--good);color:#fff}
+  .listitem{display:flex;align-items:center;gap:12px;padding:12px 4px;border-top:1px solid var(--line)}
+  .listitem:first-child{border-top:none}
+  .listitem .grow{flex:1;min-width:0}
+  .listitem .t{font-weight:600;font-size:14px} .listitem .d{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 6px;text-align:center;box-shadow:var(--shadow)}
+  .stat .n{font-size:24px;font-weight:800;line-height:1} .stat .l{font-size:11px;color:var(--muted);margin-top:4px}
+  .stat.bad .n{color:var(--bad)} .stat.warn .n{color:var(--warn)} .stat.good .n{color:var(--good)}
+  nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);
+    display:flex;padding:6px 2px max(6px,env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+  nav.tabs button{flex:1;background:none;color:var(--muted);font-size:10.5px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 1px}
+  nav.tabs button.active{color:var(--teal)} nav.tabs .ic{font-size:18px;line-height:1}
+  label.f{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin:10px 0 4px}
+  input,select,textarea{width:100%;font:inherit;padding:11px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+  textarea{min-height:74px;resize:vertical}
+  .modal-bg{position:fixed;inset:0;background:rgba(15,39,48,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+  .modal{background:var(--card);width:100%;max-width:760px;border-radius:18px 18px 0 0;padding:16px 16px max(16px,env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+  .modal h3{margin:0 0 6px;font-size:17px}
+  .modal .x{float:right;background:#eef3f5;color:var(--muted);border-radius:9px;padding:6px 10px;font-weight:700}
+  .seg{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 2px}
+  .seg button{background:#eef3f5;color:var(--ink);font-size:13px;padding:8px 12px;border-radius:9px;font-weight:600}
+  .seg button.on{background:var(--teal);color:#fff}
+  .thumb{width:46px;height:46px;border-radius:9px;object-fit:cover;border:1px solid var(--line)}
+  .empty{text-align:center;color:var(--muted);padding:26px 10px;font-size:13.5px}
+  .fab{position:fixed;right:16px;bottom:74px;z-index:31;background:var(--teal);color:#fff;width:54px;height:54px;border-radius:50%;font-size:26px;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center}
+  .hr{height:1px;background:var(--line);margin:12px 0}
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#0f2730;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;z-index:60;box-shadow:var(--shadow);opacity:0;transition:opacity .2s}
+  .toast.show{opacity:1}
+  .banner{background:#fff7e8;border:1px solid #f0dcae;color:#7a5a16;border-radius:12px;padding:10px 12px;font-size:12.5px;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* ============================================================
+   Drift & Stay Ops — single-file app
+   DEMO mode (data on this device) until a backend is connected;
+   SHARED mode (whole family, live) once Supabase keys are added.
+   ============================================================ */
+const $ = (s,r=document)=>r.querySelector(s);
+const el = (h)=>{const d=document.createElement('div');d.innerHTML=h.trim();return d.firstChild;};
+const todayISO = ()=> new Date().toISOString().slice(0,10);
+const daysBetween=(a,b)=>Math.round((new Date(a)-new Date(b))/864e5);
+const fmtDate=(d)=> d? new Date(d+'T00:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}) : '—';
+const money=(n)=> '$'+(Number(n)||0).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
+const uid=()=> (crypto.randomUUID? crypto.randomUUID() : 'id'+Date.now()+Math.random().toString(16).slice(2));
+const isoOff=(days)=>{const d=new Date();d.setDate(d.getDate()+days);return d.toISOString().slice(0,10);};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._to);t._to=setTimeout(()=>t.classList.remove('show'),1800);}
+
+/* ---------- config / mode ---------- */
+const CFG_KEY='driftstay_cfg';
+let CFG = JSON.parse(localStorage.getItem(CFG_KEY)||'null') || {url: 'https://rsorugarzqaviqblkxtc.supabase.co', key: 'sb_publishable_Tc7zxj6f5hvrqa7sfmdoAQ_3nev8-tW'}; // {url, key}
+let MODE = CFG ? 'shared' : 'demo';
+let sb = null, USER=null;
+
+/* ---------- DEMO datastore (localStorage) ---------- */
+const DEMO_KEY='driftstay_demo';
+function seedDemo(){
+  const u=(number,name,bed,notes,sort)=>({id:uid(),number,name,bed,notes,sort});
+  const units=[
+    u('129','Driftwood Dream','King','Open-concept studio, ground floor, pool patio.',1),
+    u('132','Drift Away','Murphy queen + XL bunks','Sleeps 4. RECURRING ceiling leaks from upstairs unit (not ours).',2),
+    u('133','Hidden Beach Haven','King','Open-concept studio, ground floor, self check-in.',3),
+    u('113','Hidden Paradise','Queen','Only unit with a separate bedroom. NO oven. In-unit stacked washer/dryer.',4),
+  ];
+  const assets=[], tasks=[], issues=[];
+  const std=['Refrigerator','Dishwasher','Microwave','Oven','Garbage disposal','AC','Condensate pump','AC Filter'];
+  const u113=['Refrigerator','Dishwasher','Microwave','Garbage disposal','Washer/Dryer (in-unit stacked)','AC','Condensate pump','AC Filter'];
+  units.forEach(un=>{
+    (un.number==='113'?u113:std).forEach(type=>assets.push({id:uid(),unit_id:un.id,type}));
+    const mk=(title,freq,lastOff,nextOff)=>tasks.push({id:uid(),unit_id:un.id,title,frequency_days:freq,
+      last_done:isoOff(-lastOff),next_due:isoOff(nextOff),active:true});
+    const f=[-4,6,20,11][(un.sort||1)-1];   // stagger filters for a lively demo
+    mk('Change A/C filter',30,30-f,f);
+    mk('Clean & flush A/C condensate line + pump',90,30,[40,8,75,60][(un.sort||1)-1]);
+    mk('A/C coil + vent cleaning (yearly)',365,200,165);
+    mk('Replace refrigerator water filter',180,60,120);
+    mk('Pest control / exterminator',90,25,65);
+  });
+  const leak=units.find(x=>x.number==='132');
+  const mkI=(off,status,by)=>issues.push({id:uid(),unit_id:leak.id,type:'Leak',title:'Ceiling leak from upstairs unit',
+    description:'Plumbing from the unit above (not owned by us) leaked into the ceiling. Logged for the running history.',
+    status,reported_by:by,occurred_on:isoOff(-off)});
+  mkI(240,'resolved','Us / inspection');mkI(120,'resolved','Renter');mkI(20,'open','Renter');
+  const by129=units.find(x=>x.number==='129'),by113=units.find(x=>x.number==='113');
+  issues.push({id:uid(),unit_id:by113.id,type:'Renter report',title:'Ice maker not making ice',
+    description:'Guest called — fridge ice maker stopped working.',status:'open',reported_by:'Renter',occurred_on:isoOff(-2)});
+  issues.push({id:uid(),unit_id:by129.id,type:'Renter report',title:'Slow bathroom drain',
+    description:'Guest reported the bathroom sink draining slowly.',status:'open',reported_by:'Renter',occurred_on:isoOff(-5)});
+  const sup=(name,category,status,par_note)=>({id:uid(),name,category,status,par_note:par_note||null,unit_scope:'All units'});
+  const supplies=[
+    sup('Toilet paper','Paper','order','Big-ticket bulk order'),
+    sup('Paper towels','Paper','low'),
+    sup('Dish soap','Cleaning','ok'),
+    sup('Hand soap','Bath','low'),
+    sup('Body wash ("people soap")','Bath','ok'),
+    sup('Conditioner','Bath','ok'),
+    sup('Refrigerator water filters','Filters','order','Fits all unit fridges'),
+    sup('A/C filters (stock)','Filters','low','Keep spares for all units'),
+    sup('Light bulbs','Electrical','ok'),
+    sup('Batteries (locks + remotes)','Electrical','low'),
+    sup('Bed linens','Linens','ok','Keep 2+ sets per bed'),
+    sup('Towels','Linens','low','Keep 2+ sets per unit'),
+  ];
+  return {units,assets,tasks,task_logs:[],issues,expenses:[],time_logs:[],supplies};
+}
+function demoLoad(){let d=JSON.parse(localStorage.getItem(DEMO_KEY)||'null'); if(!d){d=seedDemo();demoSave(d);} return d;}
+function demoSave(d){localStorage.setItem(DEMO_KEY,JSON.stringify(d));}
+
+/* ---------- unified data API ---------- */
+const DB={
+  async list(table){
+    if(MODE==='demo'){return (demoLoad()[table]||[]).slice();}
+    const {data,error}=await sb.from(table).select('*'); if(error)throw error; return data||[];
+  },
+  async insert(table,row){
+    if(MODE==='demo'){const d=demoLoad();row.id=row.id||uid();d[table].push(row);demoSave(d);return row;}
+    const {data,error}=await sb.from(table).insert(row).select().single(); if(error)throw error; return data;
+  },
+  async update(table,id,patch){
+    if(MODE==='demo'){const d=demoLoad();const r=d[table].find(x=>x.id===id);if(r)Object.assign(r,patch);demoSave(d);return r;}
+    const {data,error}=await sb.from(table).update(patch).eq('id',id).select().single(); if(error)throw error; return data;
+  },
+  async remove(table,id){
+    if(MODE==='demo'){const d=demoLoad();d[table]=d[table].filter(x=>x.id!==id);demoSave(d);return;}
+    const {error}=await sb.from(table).delete().eq('id',id); if(error)throw error;
+  }
+};
+
+/* ---------- image downscale + optional upload ---------- */
+function shrinkImage(file){return new Promise(res=>{
+  if(!file)return res(null);
+  const img=new Image();const fr=new FileReader();
+  fr.onload=()=>{img.onload=()=>{
+    const max=1000;let w=img.width,h=img.height;if(w>h&&w>max){h=h*max/w;w=max;}else if(h>max){w=w*max/h;h=max;}
+    const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+    res(c.toDataURL('image/jpeg',0.6));
+  };img.src=fr.result;};fr.readAsDataURL(file);
+});}
+async function uploadPhoto(file){
+  const dataUrl=await shrinkImage(file); if(!dataUrl)return null;
+  if(MODE==='demo')return dataUrl;
+  try{
+    const blob=await (await fetch(dataUrl)).blob();
+    const name=(USER&&USER.id?USER.id:'shared')+'/'+uid()+'.jpg';
+    const {error}=await sb.storage.from('photos').upload(name,blob,{contentType:'image/jpeg',upsert:true});
+    if(error)throw error;
+    return sb.storage.from('photos').getPublicUrl(name).data.publicUrl;
+  }catch(e){return dataUrl;}
+}
+
+/* ---------- state ---------- */
+let CACHE={};
+async function loadAll(){
+  const [units,assets,tasks,task_logs,issues,expenses,time_logs,supplies]=await Promise.all(
+    ['units','assets','tasks','task_logs','issues','expenses','time_logs','supplies'].map(t=>DB.list(t)));
+  units.sort((a,b)=>(a.sort||0)-(b.sort||0));
+  CACHE={units,assets,tasks,task_logs,issues,expenses,time_logs,supplies};
+}
+const unitName=(id)=>{const u=CACHE.units.find(x=>x.id===id);return u?(u.number+' '+u.name):'—';};
+function dueStatus(t){const d=daysBetween(t.next_due,todayISO());
+  if(d<0)return{cls:'over',txt:'Overdue '+(-d)+'d'}; if(d<=14)return{cls:'soon',txt:'Due in '+d+'d'}; return{cls:'ok',txt:'Due '+fmtDate(t.next_due)};}
+
+/* ============================================================ RENDER ============================================================ */
+let TAB='dash';
+function render(){
+  const app=$('#app');app.innerHTML='';
+  app.appendChild(el('<header class="top"><h1>🌊 Drift &amp; Stay Ops <span class="modepill">'+(MODE==='shared'?'Shared':'Demo')+'</span></h1><div class="sub">'+(MODE==='shared'?(USER?USER.email:''):'On this device · connect backend to share')+'</div></header>'));
+  const main=el('<div></div>');app.appendChild(main);
+  ({dash:viewDash,units:viewUnits,issues:viewIssues,supply:viewSupplies,money:viewMoney,more:viewMore}[TAB])(main);
+  app.appendChild(tabBar());
+}
+function tabBar(){
+  const n=el('<nav class="tabs"></nav>');
+  [['dash','🏠','Due'],['units','🏘️','Units'],['issues','🔧','Fix-it'],['supply','🧴','Supply'],['money','🧾','Money'],['more','⚙️','More']]
+   .forEach(([k,ic,l])=>{const b=el('<button class="'+(TAB===k?'active':'')+'"><span class="ic">'+ic+'</span>'+l+'</button>');
+     b.onclick=()=>{TAB=k;render();};n.appendChild(b);});
+  return n;
+}
+
+/* ---------- Dashboard ---------- */
+function viewDash(c){
+  const tasks=CACHE.tasks.filter(t=>t.active!==false);
+  const over=tasks.filter(t=>daysBetween(t.next_due,todayISO())<0);
+  const soon=tasks.filter(t=>{const d=daysBetween(t.next_due,todayISO());return d>=0&&d<=14;});
+  const openIssues=CACHE.issues.filter(i=>i.status!=='resolved');
+  const toOrder=(CACHE.supplies||[]).filter(s=>s.status==='order');
+  c.appendChild(el('<div class="row" style="margin-bottom:12px">'
+    +'<div class="stat '+(over.length?'bad':'')+'"><div class="n">'+over.length+'</div><div class="l">Overdue</div></div>'
+    +'<div class="stat '+(soon.length?'warn':'')+'"><div class="n">'+soon.length+'</div><div class="l">Due soon</div></div>'
+    +'<div class="stat '+(openIssues.length?'bad':'')+'"><div class="n">'+openIssues.length+'</div><div class="l">To fix</div></div>'
+    +'<div class="stat '+(toOrder.length?'warn':'')+'"><div class="n">'+toOrder.length+'</div><div class="l">To order</div></div>'
+    +'</div>'));
+  const upcoming=tasks.slice().sort((a,b)=>new Date(a.next_due)-new Date(b.next_due));
+  const card=el('<div class="card"><h2>Maintenance — what’s due</h2></div>');
+  if(!upcoming.length)card.appendChild(el('<div class="empty">No tasks yet.</div>'));
+  upcoming.slice(0,12).forEach(t=>{
+    const s=dueStatus(t),un=unitName(t.unit_id);
+    const it=el('<div class="listitem"><div class="grow"><div class="t">'+t.title+'</div>'
+      +'<div class="d"><span class="pill unit">'+un.split(' ')[0]+'</span> '+un.split(' ').slice(1).join(' ')+' · <span class="pill '+s.cls+'">'+s.txt+'</span></div></div></div>');
+    const b=el('<button class="btn done sm">Done</button>');b.onclick=()=>markDone(t);it.appendChild(b);
+    card.appendChild(it);
+  });
+  c.appendChild(card);
+  if(openIssues.length){
+    const ic=el('<div class="card"><h2>Open fix-it items</h2></div>');
+    openIssues.sort((a,b)=>new Date(b.occurred_on)-new Date(a.occurred_on)).forEach(i=>ic.appendChild(issueRow(i)));
+    c.appendChild(ic);
+  }
+}
+function markDone(t){
+  openModal('Mark done — '+t.title,(body,close)=>{
+    body.appendChild(el('<div class="muted small">'+unitName(t.unit_id)+'</div>'));
+    body.appendChild(el('<label class="f">Who did it?</label>'));const who=el('<input placeholder="e.g. Joey" value="'+lastPerson()+'">');body.appendChild(who);
+    body.appendChild(el('<label class="f">Minutes spent</label>'));const mins=el('<input type="number" inputmode="numeric" placeholder="e.g. 15">');body.appendChild(mins);
+    body.appendChild(el('<label class="f">Notes (optional)</label>'));const notes=el('<textarea placeholder="Anything worth remembering"></textarea>');body.appendChild(notes);
+    body.appendChild(el('<label class="f">Photo (optional)</label>'));const photo=el('<input type="file" accept="image/*" capture="environment">');body.appendChild(photo);
+    const save=el('<button class="btn block done" style="margin-top:14px">Log it</button>');
+    save.onclick=async()=>{save.disabled=true;save.textContent='Saving…';
+      try{const purl=await uploadPhoto(photo.files[0]);setLastPerson(who.value);
+        await DB.insert('task_logs',{task_id:t.id,unit_id:t.unit_id,done_by:who.value||null,done_on:todayISO(),minutes:Number(mins.value)||null,notes:notes.value||null,photo_url:purl});
+        if(who.value&&Number(mins.value)>0)await DB.insert('time_logs',{unit_id:t.unit_id,person:who.value,worked_on:todayISO(),minutes:Number(mins.value),activity:t.title});
+        await DB.update('tasks',t.id,{last_done:todayISO(),next_due:isoOff(t.frequency_days)});
+        await loadAll();close();toast('Logged ✓');render();
+      }catch(e){alert('Error: '+e.message);save.disabled=false;save.textContent='Log it';}};
+    body.appendChild(save);
+  });
+}
+
+/* ---------- Units ---------- */
+function viewUnits(c){
+  CACHE.units.forEach(u=>{
+    const aCount=CACHE.assets.filter(a=>a.unit_id===u.id).length;
+    const over=CACHE.tasks.filter(t=>t.unit_id===u.id&&daysBetween(t.next_due,todayISO())<0).length;
+    const card=el('<div class="card"><div class="row" style="align-items:center"><div class="grow">'
+      +'<div class="t" style="font-size:16px;font-weight:700"><span class="pill unit">'+u.number+'</span> '+u.name+'</div>'
+      +'<div class="d muted small" style="margin-top:4px">'+(u.bed||'')+' · '+aCount+' assets'+(over?' · <span class="pill over">'+over+' overdue</span>':'')+'</div>'
+      +'</div></div></div>');
+    card.style.cursor='pointer';card.onclick=()=>unitDetail(u);c.appendChild(card);
+  });
+}
+function unitDetail(u){
+  openModal(u.number+' '+u.name,(body,close)=>{
+    if(u.notes)body.appendChild(el('<div class="banner">'+u.notes+'</div>'));
+    body.appendChild(el('<h2 style="font-size:14px;margin:6px 0">Recurring maintenance</h2>'));
+    CACHE.tasks.filter(t=>t.unit_id===u.id).forEach(t=>{
+      const s=dueStatus(t);
+      const it=el('<div class="listitem"><div class="grow"><div class="t">'+t.title+'</div>'
+        +'<div class="d">Every '+t.frequency_days+'d · last '+fmtDate(t.last_done)+' · <span class="pill '+s.cls+'">'+s.txt+'</span></div></div></div>');
+      const b=el('<button class="btn done sm">Done</button>');b.onclick=()=>{close();markDone(t);};it.appendChild(b);body.appendChild(it);
+    });
+    body.appendChild(el('<div class="hr"></div><h2 style="font-size:14px;margin:6px 0">Assets</h2>'));
+    const wrap=el('<div class="seg"></div>');
+    CACHE.assets.filter(a=>a.unit_id===u.id).forEach(a=>wrap.appendChild(el('<span class="pill resolved" style="font-size:12px">'+a.type+'</span>')));
+    body.appendChild(wrap);
+    body.appendChild(el('<div class="hr"></div><h2 style="font-size:14px;margin:6px 0">Recent activity</h2>'));
+    const acts=[].concat(
+      CACHE.task_logs.filter(l=>l.unit_id===u.id).map(l=>({d:l.done_on,t:'✓ '+((CACHE.tasks.find(x=>x.id===l.task_id)||{}).title||'Maintenance')+(l.done_by?(' — '+l.done_by):'')})),
+      CACHE.issues.filter(i=>i.unit_id===u.id).map(i=>({d:i.occurred_on,t:'⚠️ '+i.title}))
+    ).sort((a,b)=>new Date(b.d)-new Date(a.d)).slice(0,8);
+    if(!acts.length)body.appendChild(el('<div class="empty">No activity logged yet.</div>'));
+    acts.forEach(a=>body.appendChild(el('<div class="listitem"><div class="grow"><div class="t small">'+a.t+'</div><div class="d">'+fmtDate(a.d)+'</div></div></div>')));
+  });
+}
+
+/* ---------- Fix-it (renter reports + repair backlog) ---------- */
+function issueRow(i){
+  const fixed=i.status==='resolved',un=unitName(i.unit_id);
+  const r=el('<div class="listitem">'+(i.photo_url?'<img class="thumb" src="'+i.photo_url+'">':'')
+    +'<div class="grow"><div class="t">'+i.title+' <span class="pill '+(fixed?'resolved':'open')+'">'+(fixed?'fixed':'needs fixing')+'</span></div>'
+    +'<div class="d"><span class="pill unit">'+un.split(' ')[0]+'</span> '+(i.type||'')+(i.reported_by?(' · 📞 '+i.reported_by):'')+' · '+fmtDate(i.occurred_on)+'</div>'
+    +(i.description?'<div class="d" style="margin-top:4px">'+i.description+'</div>':'')+'</div></div>');
+  const b=el('<button class="btn '+(fixed?'ghost':'done')+' sm">'+(fixed?'Reopen':'Mark fixed')+'</button>');
+  b.onclick=async()=>{await DB.update('issues',i.id,{status:fixed?'open':'resolved'});await loadAll();render();};
+  r.appendChild(b);return r;
+}
+function viewIssues(c){
+  c.appendChild(fab(()=>addIssue()));
+  const qa=el('<div class="row" style="margin-bottom:12px"></div>');
+  const call=el('<button class="btn block">📞 Log renter call</button>');
+  call.onclick=()=>addIssue({type:'Renter report',reported_by:'Renter'});qa.appendChild(call);c.appendChild(qa);
+  const list=CACHE.issues.slice();
+  const open=list.filter(i=>i.status!=='resolved').sort((a,b)=>new Date(a.occurred_on)-new Date(b.occurred_on));
+  const back=el('<div class="card"><h2>🔧 Repair backlog — needs fixing <span class="pill '+(open.length?'open':'resolved')+'">'+open.length+'</span></h2>'
+    +'<div class="muted small" style="margin-bottom:6px">Everything reported and not yet fixed, oldest first. Your running fix-it database.</div></div>');
+  if(!open.length)back.appendChild(el('<div class="empty">Nothing open — all caught up. 🎉</div>'));
+  open.forEach(i=>back.appendChild(issueRow(i)));c.appendChild(back);
+  const byLeak=list.filter(i=>i.type==='Leak').sort((a,b)=>new Date(b.occurred_on)-new Date(a.occurred_on));
+  if(byLeak.length){
+    const card=el('<div class="card"><h2>💧 Leak history — pattern tracker</h2>'
+      +'<div class="muted small" style="margin-bottom:6px">'+byLeak.length+' logged. Earliest '+fmtDate(byLeak[byLeak.length-1].occurred_on)+' → latest '+fmtDate(byLeak[0].occurred_on)+'. Your evidence trail.</div></div>');
+    byLeak.forEach(i=>card.appendChild(issueRow(i)));c.appendChild(card);
+  }
+  const hist=list.slice().sort((a,b)=>new Date(b.occurred_on)-new Date(a.occurred_on));
+  const card2=el('<div class="card"><h2>All reports — full history</h2></div>');
+  if(!hist.length)card2.appendChild(el('<div class="empty">Nothing logged yet. Tap “Log renter call” or + to add one.</div>'));
+  hist.forEach(i=>card2.appendChild(issueRow(i)));c.appendChild(card2);
+}
+function addIssue(preset){
+  preset=preset||{};
+  openModal(preset.type==='Renter report'?'Log a renter call':'Log a fix-it item',(body,close)=>{
+    const unit=unitSelect();body.appendChild(el('<label class="f">Unit</label>'));body.appendChild(unit);
+    body.appendChild(el('<label class="f">Category</label>'));
+    const types=['Renter report','Plumbing','Leak','HVAC','Door / lock','Door code','Tech / internet','TV / remote','Appliance','Electrical / bulb','Outdoor','Pest','Guest','Neighbor','Other'];
+    const type=el('<select>'+types.map(o=>'<option '+(preset.type===o?'selected':'')+'>'+o+'</option>').join('')+'</select>');body.appendChild(type);
+    body.appendChild(el('<label class="f">Reported by</label>'));
+    const bys=['Renter','Us / inspection','Cleaner','Neighbor','Other'];
+    const by=el('<select>'+bys.map(o=>'<option '+(preset.reported_by===o?'selected':'')+'>'+o+'</option>').join('')+'</select>');body.appendChild(by);
+    body.appendChild(el('<label class="f">What’s wrong? (title)</label>'));const title=el('<input placeholder="e.g. Ice maker not working">');body.appendChild(title);
+    body.appendChild(el('<label class="f">When</label>'));const when=el('<input type="date" value="'+todayISO()+'">');body.appendChild(when);
+    body.appendChild(el('<label class="f">Details</label>'));const desc=el('<textarea placeholder="What the renter said / what needs fixing"></textarea>');body.appendChild(desc);
+    body.appendChild(el('<label class="f">Photo (optional)</label>'));const photo=el('<input type="file" accept="image/*" capture="environment">');body.appendChild(photo);
+    const save=el('<button class="btn block done" style="margin-top:14px">Add to fix-it list</button>');
+    save.onclick=async()=>{save.disabled=true;save.textContent='Saving…';
+      try{const purl=await uploadPhoto(photo.files[0]);
+        await DB.insert('issues',{unit_id:unit.value,type:type.value,reported_by:by.value,title:title.value||type.value,description:desc.value||null,occurred_on:when.value,status:'open',photo_url:purl});
+        await loadAll();close();toast('Added to backlog ✓');render();
+      }catch(e){alert('Error: '+e.message);save.disabled=false;save.textContent='Add to fix-it list';}};
+    body.appendChild(save);
+  });
+}
+
+/* ---------- Supplies / restock ---------- */
+const SUP_STATUS={order:{cls:'open',txt:'Order now'},low:{cls:'soon',txt:'Running low'},ok:{cls:'ok',txt:'Stocked'}};
+async function setSupplyStatus(s,status){const patch={status};if(status==='ok'&&s.status==='order')patch.last_ordered=todayISO();await DB.update('supplies',s.id,patch);await loadAll();render();}
+function supplyRow(s){
+  const st=SUP_STATUS[s.status]||SUP_STATUS.ok;
+  const r=el('<div class="listitem"><div class="grow"><div class="t">'+s.name+' <span class="pill '+st.cls+'">'+st.txt+'</span></div>'
+    +'<div class="d">'+(s.category||'')+(s.par_note?(' · '+s.par_note):'')+(s.last_ordered?(' · last ordered '+fmtDate(s.last_ordered)):'')+'</div></div></div>');
+  const seg=el('<div class="seg" style="margin:0"></div>');
+  [['ok','OK'],['low','Low'],['order','Order']].forEach(([k,l])=>{
+    const b=el('<button class="'+(s.status===k?'on':'')+'" style="padding:6px 9px;font-size:12px">'+l+'</button>');
+    b.onclick=()=>setSupplyStatus(s,k);seg.appendChild(b);});
+  r.appendChild(seg);return r;
+}
+function viewSupplies(c){
+  c.appendChild(fab(()=>addSupply()));
+  const sup=(CACHE.supplies||[]).slice();
+  const order=sup.filter(s=>s.status==='order'),low=sup.filter(s=>s.status==='low'),ok=sup.filter(s=>s.status==='ok');
+  const oc=el('<div class="card"><h2>🛒 Shopping list — order now <span class="pill '+(order.length?'open':'resolved')+'">'+order.length+'</span></h2>'
+    +'<div class="muted small" style="margin-bottom:4px">What needs buying. Tap OK once it is ordered/restocked.</div></div>');
+  if(!order.length)oc.appendChild(el('<div class="empty">Nothing to order right now.</div>'));
+  order.forEach(s=>oc.appendChild(supplyRow(s)));c.appendChild(oc);
+  const lc=el('<div class="card"><h2>⚠️ Running low</h2></div>');
+  if(!low.length)lc.appendChild(el('<div class="empty small">Nothing low.</div>'));
+  low.forEach(s=>lc.appendChild(supplyRow(s)));c.appendChild(lc);
+  const kc=el('<div class="card"><h2>✅ Stocked</h2></div>');
+  if(!ok.length)kc.appendChild(el('<div class="empty small">Nothing marked stocked.</div>'));
+  ok.forEach(s=>kc.appendChild(supplyRow(s)));c.appendChild(kc);
+}
+function addSupply(){
+  openModal('Add supply item',(body,close)=>{
+    body.appendChild(el('<label class="f">Item</label>'));const name=el('<input placeholder="e.g. Trash bags">');body.appendChild(name);
+    body.appendChild(el('<label class="f">Category</label>'));
+    const cat=el('<select>'+['Cleaning','Bath','Paper','Linens','Filters','Electrical','Other'].map(o=>'<option>'+o+'</option>').join('')+'</select>');body.appendChild(cat);
+    body.appendChild(el('<label class="f">Status</label>'));
+    const st=el('<select><option value="ok">Stocked</option><option value="low">Running low</option><option value="order">Order now</option></select>');body.appendChild(st);
+    body.appendChild(el('<label class="f">Note (optional)</label>'));const note=el('<input placeholder="e.g. keep 6 sets">');body.appendChild(note);
+    const save=el('<button class="btn block" style="margin-top:14px">Add item</button>');
+    save.onclick=async()=>{try{await DB.insert('supplies',{name:name.value||'Item',category:cat.value,status:st.value,par_note:note.value||null,unit_scope:'All units'});
+      await loadAll();close();toast('Added ✓');render();}catch(e){alert('Error: '+e.message);}};
+    body.appendChild(save);
+  });
+}
+
+/* ---------- Money ---------- */
+function viewMoney(c){
+  c.appendChild(fab(()=>addExpense()));
+  const total=CACHE.expenses.reduce((s,e)=>s+(Number(e.amount)||0),0);
+  c.appendChild(el('<div class="card"><h2>Spend</h2><div style="font-size:28px;font-weight:800">'+money(total)+'</div><div class="muted small">across all units, all time</div></div>'));
+  const byUnit={};CACHE.expenses.forEach(e=>{byUnit[e.unit_id]=(byUnit[e.unit_id]||0)+(Number(e.amount)||0);});
+  const card=el('<div class="card"><h2>By unit</h2></div>');
+  CACHE.units.forEach(u=>card.appendChild(el('<div class="listitem"><div class="grow"><div class="t small"><span class="pill unit">'+u.number+'</span> '+u.name+'</div></div><div style="font-weight:700">'+money(byUnit[u.id]||0)+'</div></div>')));
+  c.appendChild(card);
+  const rec=CACHE.expenses.slice().sort((a,b)=>new Date(b.spent_on)-new Date(a.spent_on)).slice(0,12);
+  const rc=el('<div class="card"><h2>Recent receipts</h2></div>');
+  if(!rec.length)rc.appendChild(el('<div class="empty">No expenses yet. Tap + to add one.</div>'));
+  rec.forEach(e=>rc.appendChild(el('<div class="listitem">'+(e.receipt_url?'<img class="thumb" src="'+e.receipt_url+'">':'')
+    +'<div class="grow"><div class="t small">'+(e.vendor||e.category||'Expense')+'</div>'
+    +'<div class="d">'+unitName(e.unit_id).split(' ')[0]+' · '+(e.category||'')+' · '+fmtDate(e.spent_on)+'</div></div>'
+    +'<div style="font-weight:700">'+money(e.amount)+'</div></div>')));
+  c.appendChild(rc);
+}
+function addExpense(){
+  openModal('Add expense / receipt',(body,close)=>{
+    const unit=unitSelect();body.appendChild(el('<label class="f">Unit</label>'));body.appendChild(unit);
+    body.appendChild(el('<label class="f">Amount</label>'));const amt=el('<input type="number" inputmode="decimal" placeholder="0.00">');body.appendChild(amt);
+    body.appendChild(el('<label class="f">Category</label>'));
+    const cat=el('<select>'+['Maintenance','Supplies','Repair','Cleaning','Appliance','Other'].map(o=>'<option>'+o+'</option>').join('')+'</select>');body.appendChild(cat);
+    body.appendChild(el('<label class="f">Vendor</label>'));const ven=el('<input placeholder="e.g. Home Depot">');body.appendChild(ven);
+    body.appendChild(el('<label class="f">Date</label>'));const when=el('<input type="date" value="'+todayISO()+'">');body.appendChild(when);
+    body.appendChild(el('<label class="f">Receipt photo (optional)</label>'));const photo=el('<input type="file" accept="image/*" capture="environment">');body.appendChild(photo);
+    const save=el('<button class="btn block" style="margin-top:14px">Save expense</button>');
+    save.onclick=async()=>{save.disabled=true;save.textContent='Saving…';
+      try{const purl=await uploadPhoto(photo.files[0]);
+        await DB.insert('expenses',{unit_id:unit.value,amount:Number(amt.value)||0,category:cat.value,vendor:ven.value||null,spent_on:when.value,receipt_url:purl});
+        await loadAll();close();toast('Expense added ✓');render();
+      }catch(e){alert('Error: '+e.message);save.disabled=false;save.textContent='Save expense';}};
+    body.appendChild(save);
+  });
+}
+
+/* ---------- More (time log, booking links, setup) ---------- */
+function viewMore(c){
+  const byPerson={};CACHE.time_logs.forEach(t=>{byPerson[t.person]=(byPerson[t.person]||0)+(Number(t.minutes)||0);});
+  const card=el('<div class="card"><h2>⏱️ Hours logged — by person</h2></div>');
+  const people=Object.keys(byPerson);
+  if(!people.length)card.appendChild(el('<div class="empty">No time logged yet. Marking a task done with a name + minutes records it here automatically.</div>'));
+  people.sort((a,b)=>byPerson[b]-byPerson[a]).forEach(p=>card.appendChild(el('<div class="listitem"><div class="grow"><div class="t small">'+p+'</div></div><div style="font-weight:700">'+(byPerson[p]/60).toFixed(1)+' h</div></div>')));
+  const addT=el('<button class="btn ghost block sm" style="margin-top:8px">+ Log time manually</button>');addT.onclick=()=>addTime();card.appendChild(addT);
+  c.appendChild(card);
+
+  const bc=el('<div class="card"><h2>📅 Booking calendar links</h2><div class="muted small" style="margin-bottom:8px">Paste each unit’s Airbnb/VRBO iCal link. (Pulling reservations in is a later phase — this stores them ready.)</div></div>');
+  CACHE.units.forEach(u=>{
+    bc.appendChild(el('<label class="f">'+u.number+' '+u.name+'</label>'));
+    const inp=el('<input placeholder="Airbnb iCal URL" value="'+(u.ical_airbnb||'')+'">');
+    inp.onchange=async()=>{await DB.update('units',u.id,{ical_airbnb:inp.value});toast('Saved');};bc.appendChild(inp);
+  });
+  c.appendChild(bc);
+
+  const sc=el('<div class="card"><h2>👥 Sharing &amp; backend</h2></div>');
+  if(MODE==='shared'){
+    sc.appendChild(el('<div class="banner" style="background:#dff2e8;border-color:#a8dcc1;color:#1c6b48">Connected — data is shared live across everyone signed in.</div>'));
+    sc.appendChild(el('<div class="muted small">Signed in as '+(USER?USER.email:'')+'.</div>'));
+    const out=el('<button class="btn ghost block sm" style="margin-top:10px">Sign out</button>');out.onclick=async()=>{await sb.auth.signOut();location.reload();};sc.appendChild(out);
+  }else{
+    sc.appendChild(el('<div class="banner">You’re in <b>Demo</b> mode — data lives only on this device. Connect a free backend to share with the whole family.</div>'));
+    const con=el('<button class="btn block">Connect shared backend</button>');con.onclick=()=>connectFlow();sc.appendChild(con);
+  }
+  c.appendChild(sc);
+  c.appendChild(el('<div class="card"><div class="muted small">Drift &amp; Stay Ops · '+CACHE.units.length+' units. Tip: open in your phone browser, then “Add to Home Screen” to use it like an app.</div></div>'));
+}
+function addTime(){
+  openModal('Log time',(body,close)=>{
+    body.appendChild(el('<label class="f">Person</label>'));const who=el('<input value="'+lastPerson()+'" placeholder="Name">');body.appendChild(who);
+    const unit=unitSelect();body.appendChild(el('<label class="f">Unit</label>'));body.appendChild(unit);
+    body.appendChild(el('<label class="f">Minutes</label>'));const mins=el('<input type="number" inputmode="numeric" placeholder="e.g. 45">');body.appendChild(mins);
+    body.appendChild(el('<label class="f">Activity</label>'));const act=el('<input placeholder="What you did">');body.appendChild(act);
+    body.appendChild(el('<label class="f">Date</label>'));const when=el('<input type="date" value="'+todayISO()+'">');body.appendChild(when);
+    const save=el('<button class="btn block" style="margin-top:14px">Save</button>');
+    save.onclick=async()=>{try{setLastPerson(who.value);
+      await DB.insert('time_logs',{person:who.value||'—',unit_id:unit.value,minutes:Number(mins.value)||0,activity:act.value||null,worked_on:when.value});
+      await loadAll();close();toast('Time logged ✓');render();}catch(e){alert('Error: '+e.message);}};
+    body.appendChild(save);
+  });
+}
+
+/* ---------- shared helpers ---------- */
+function unitSelect(){const s=el('<select></select>');CACHE.units.forEach(u=>s.appendChild(el('<option value="'+u.id+'">'+u.number+' '+u.name+'</option>')));return s;}
+function lastPerson(){return localStorage.getItem('driftstay_person')||'';}
+function setLastPerson(v){if(v)localStorage.setItem('driftstay_person',v);}
+function fab(onclick){const b=el('<div class="fab">＋</div>');b.onclick=onclick;return b;}
+function openModal(title,build){
+  const bg=el('<div class="modal-bg"></div>');
+  const m=el('<div class="modal"><button class="x">Close</button><h3>'+title+'</h3><div class="mbody"></div></div>');
+  bg.appendChild(m);document.body.appendChild(bg);
+  const close=()=>bg.remove();
+  bg.onclick=(e)=>{if(e.target===bg)close();};m.querySelector('.x').onclick=close;
+  build(m.querySelector('.mbody'),close);
+}
+
+/* ---------- connect to shared backend ---------- */
+function connectFlow(){
+  openModal('Connect shared backend',(body)=>{
+    body.appendChild(el('<div class="muted small" style="margin-bottom:8px">One-time setup. Follow the setup guide to create a free Supabase project and run the SQL, then paste the two values below. They are the public keys, safe to embed.</div>'));
+    body.appendChild(el('<label class="f">Project URL</label>'));const url=el('<input placeholder="https://xxxx.supabase.co">');body.appendChild(url);
+    body.appendChild(el('<label class="f">Anon public key</label>'));const key=el('<textarea placeholder="eyJhbGci..."></textarea>');body.appendChild(key);
+    const save=el('<button class="btn block" style="margin-top:12px">Connect</button>');
+    save.onclick=()=>{const u=url.value.trim().replace(/\/$/,'');const k=key.value.trim();
+      if(!u.startsWith('http')||k.length<20){alert('Please paste a valid Project URL and anon key.');return;}
+      localStorage.setItem(CFG_KEY,JSON.stringify({url:u,key:k}));toast('Saved — reloading…');setTimeout(()=>location.reload(),600);};
+    body.appendChild(save);
+    body.appendChild(el('<div class="hr"></div><div class="muted small">Want to start fresh in demo mode instead?</div>'));
+    const reset=el('<button class="btn ghost block sm" style="margin-top:6px">Reset demo data</button>');
+    reset.onclick=()=>{if(confirm('Clear demo data on this device and reseed?')){localStorage.removeItem(DEMO_KEY);location.reload();}};
+    body.appendChild(reset);
+  });
+}
+
+/* ---------- shared-mode sign-in ---------- */
+function authScreen(msg){
+  const app=$('#app');app.innerHTML='';
+  app.appendChild(el('<header class="top"><h1>🌊 Drift &amp; Stay Ops</h1><div class="sub">Sign in to the shared family workspace</div></header>'));
+  const card=el('<div class="card"><h2>Sign in</h2><div class="muted small" style="margin-bottom:8px">We’ll email you a magic link — no password to remember.</div></div>');
+  const email=el('<input type="email" placeholder="you@email.com" autocomplete="email">');card.appendChild(email);
+  const btn=el('<button class="btn block" style="margin-top:10px">Email me a sign-in link</button>');
+  btn.onclick=async()=>{if(!email.value.includes('@')){alert('Enter your email');return;}
+    btn.disabled=true;btn.textContent='Sending…';
+    const {error}=await sb.auth.signInWithOtp({email:email.value,options:{emailRedirectTo:location.href.split('#')[0]}});
+    if(error){alert('Error: '+error.message);btn.disabled=false;btn.textContent='Email me a sign-in link';}
+    else{card.appendChild(el('<div class="banner" style="margin-top:12px;background:#dff2e8;border-color:#a8dcc1;color:#1c6b48">Check your email and tap the link on this device.</div>'));}};
+  card.appendChild(btn);
+  if(msg)card.appendChild(el('<div class="banner" style="margin-top:12px">'+msg+'</div>'));
+  const back=el('<button class="btn ghost block sm" style="margin-top:10px">Use demo mode instead</button>');
+  back.onclick=()=>{localStorage.removeItem(CFG_KEY);location.reload();};card.appendChild(back);
+  app.appendChild(card);
+}
+
+/* ============================================================ BOOT ============================================================ */
+(async function boot(){
+  if(MODE==='shared'){
+    try{
+      sb=supabase.createClient(CFG.url,CFG.key);
+      const {data}=await sb.auth.getSession();
+      if(!data||!data.session){authScreen();sb.auth.onAuthStateChange((_e,s)=>{if(s)location.reload();});return;}
+      USER=data.session.user;
+    }catch(e){authScreen('Could not connect: '+e.message+'. Check your keys or use demo mode.');return;}
+  }
+  try{await loadAll();render();}
+  catch(e){
+    if(MODE==='shared')authScreen('Connected, but could not load data. Did you run the SQL setup? ('+e.message+')');
+    else $('#
