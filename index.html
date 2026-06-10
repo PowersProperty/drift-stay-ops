@@ -205,12 +205,12 @@ function render(){
   const app=$('#app');app.innerHTML='';
   app.appendChild(el('<header class="top"><h1>🌊 Drift &amp; Stay Ops <span class="modepill">'+(MODE==='shared'?'Shared':'Demo')+'</span></h1><div class="sub">'+(MODE==='shared'?'Shared · live for everyone':'On this device · connect backend to share')+'</div></header>'));
   const main=el('<div></div>');app.appendChild(main);
-  ({dash:viewDash,units:viewUnits,issues:viewIssues,supply:viewSupplies,money:viewMoney,more:viewMore}[TAB])(main);
+  ({dash:viewDash,units:viewUnits,issues:viewIssues,supply:viewSupplies,money:viewMoney,stays:viewStays,more:viewMore}[TAB])(main);
   app.appendChild(tabBar());
 }
 function tabBar(){
   const n=el('<nav class="tabs"></nav>');
-  [['dash','🏠','Due'],['units','🏘️','Units'],['issues','🔧','Fix-it'],['supply','🧴','Supply'],['money','🧾','Money'],['more','⚙️','More']]
+  [['dash','🏠','Due'],['units','🏘️','Units'],['issues','🔧','Fix-it'],['supply','🧴','Supply'],['money','🧾','Money'],['stays','📅','Stays'],['more','⚙️','More']]
    .forEach(([k,ic,l])=>{const b=el('<button class="'+(TAB===k?'active':'')+'"><span class="ic">'+ic+'</span>'+l+'</button>');
      b.onclick=()=>{TAB=k;render();};n.appendChild(b);});
   return n;
@@ -451,11 +451,11 @@ function viewMore(c){
   const addT=el('<button class="btn ghost block sm" style="margin-top:8px">+ Log time manually</button>');addT.onclick=()=>addTime();card.appendChild(addT);
   c.appendChild(card);
 
-  const bc=el('<div class="card"><h2>📅 Booking calendar links</h2><div class="muted small" style="margin-bottom:8px">Paste each unit’s Airbnb/VRBO iCal link. (Pulling reservations in is a later phase — this stores them ready.)</div></div>');
+  const bc=el('<div class="card"><h2>📅 Booking calendar links</h2><div class="muted small" style="margin-bottom:8px">Paste each unit’s Airbnb calendar link (the “Export calendar” .ics link). Bookings &amp; turnover days then show on the Stays tab.</div></div>');
   CACHE.units.forEach(u=>{
     bc.appendChild(el('<label class="f">'+u.number+' '+u.name+'</label>'));
     const inp=el('<input placeholder="Airbnb iCal URL" value="'+(u.ical_airbnb||'')+'">');
-    inp.onchange=async()=>{await DB.update('units',u.id,{ical_airbnb:inp.value});toast('Saved');};bc.appendChild(inp);
+    inp.onchange=async()=>{await DB.update('units',u.id,{ical_airbnb:inp.value});u.ical_airbnb=inp.value;STAYS=null;toast('Saved ✓ — see the Stays tab');};bc.appendChild(inp);
   });
   c.appendChild(bc);
 
@@ -533,6 +533,71 @@ function authScreen(msg){
   const back=el('<button class="btn ghost block sm" style="margin-top:10px">Use demo mode instead</button>');
   back.onclick=()=>{localStorage.removeItem(CFG_KEY);location.reload();};card.appendChild(back);
   app.appendChild(card);
+}
+
+/* ---------- Airbnb iCal: fetch (via Supabase) + parse + Stays view ---------- */
+let STAYS=null;
+function icsDate(v){const m=String(v).match(/(\d{4})(\d{2})(\d{2})/);return m?(m[1]+'-'+m[2]+'-'+m[3]):null;}
+function parseICS(text){
+  if(!text)return [];
+  const raw=String(text).replace(/\r\n/g,'\n').replace(/\n[ \t]/g,'');
+  const out=[];let cur=null;
+  raw.split('\n').forEach(line=>{
+    if(line==='BEGIN:VEVENT'){cur={};}
+    else if(line==='END:VEVENT'){if(cur&&cur.start)out.push(cur);cur=null;}
+    else if(cur){const i=line.indexOf(':');if(i<0)return;
+      const name=line.slice(0,i).split(';')[0];const val=line.slice(i+1);
+      if(name==='DTSTART')cur.start=icsDate(val);
+      else if(name==='DTEND')cur.end=icsDate(val);
+      else if(name==='SUMMARY')cur.summary=val;}
+  });
+  return out;
+}
+async function loadStays(force){
+  if(STAYS&&!force)return STAYS;
+  const units=(CACHE.units||[]).filter(u=>u.ical_airbnb&&u.ical_airbnb.trim());
+  const events=[],errors=[];
+  if(sb){
+    for(const u of units){
+      try{const {data,error}=await sb.rpc('fetch_ical',{p_url:u.ical_airbnb.trim()});
+        if(error)throw error;
+        parseICS(data).forEach(e=>{if(e.start)events.push({start:e.start,end:e.end||e.start,summary:e.summary||'',unit_id:u.id});});
+      }catch(e){errors.push({unit_id:u.id,msg:(e&&e.message)||'could not read'});}
+    }
+  }
+  STAYS={events,errors,linkedCount:units.length};
+  return STAYS;
+}
+function viewStays(c){
+  const linked=(CACHE.units||[]).filter(u=>u.ical_airbnb&&u.ical_airbnb.trim());
+  const head=el('<div class="card"><div class="row" style="align-items:center"><div class="grow"><h2 style="margin:0">📅 Stays &amp; turnovers</h2><div class="muted small" id="staysHint" style="margin-top:4px">'+(linked.length?'Loading the latest bookings…':'No Airbnb calendars linked yet.')+'</div></div></div></div>');
+  c.appendChild(head);
+  if(!linked.length){
+    c.appendChild(el('<div class="card"><div class="empty">Add each unit’s Airbnb calendar link in the <b>More</b> tab (bottom-right). Bookings and turnover days will then appear here automatically.</div></div>'));
+    return;
+  }
+  const refresh=el('<button class="btn ghost block sm" style="margin-top:8px">↻ Refresh from Airbnb</button>');
+  refresh.onclick=()=>{STAYS=null;render();};head.appendChild(refresh);
+  const body=el('<div></div>');c.appendChild(body);
+  loadStays().then(S=>{const h=$('#staysHint');if(h)h.textContent=S.linkedCount+' unit(s) linked · live from Airbnb';renderStays(body,S);})
+    .catch(e=>{body.appendChild(el('<div class="card"><div class="empty">Could not load bookings: '+(e.message||e)+'</div></div>'));});
+}
+function renderStays(body,S){
+  body.innerHTML='';
+  const today=todayISO();
+  const checkouts=S.events.filter(e=>e.end&&e.end>=today).map(e=>({date:e.end,unit_id:e.unit_id})).sort((a,b)=>a.date<b.date?-1:1);
+  const tc=el('<div class="card"><h2>🧹 Turnover days — guests check out</h2><div class="muted small" style="margin-bottom:6px">These are your cleaning/turnover days, soonest first.</div></div>');
+  if(!checkouts.length)tc.appendChild(el('<div class="empty small">No upcoming check-outs.</div>'));
+  checkouts.slice(0,40).forEach(co=>{const un=unitName(co.unit_id);
+    tc.appendChild(el('<div class="listitem"><div class="grow"><div class="t">'+fmtDate(co.date)+'</div><div class="d"><span class="pill unit">'+un.split(' ')[0]+'</span> '+un.split(' ').slice(1).join(' ')+'</div></div></div>'));});
+  body.appendChild(tc);
+  const upcoming=S.events.filter(e=>e.end&&e.end>=today).sort((a,b)=>a.start<b.start?-1:1);
+  const uc=el('<div class="card"><h2>🛏️ Upcoming bookings</h2></div>');
+  if(!upcoming.length)uc.appendChild(el('<div class="empty small">No upcoming bookings.</div>'));
+  upcoming.slice(0,50).forEach(e=>{const un=unitName(e.unit_id);
+    uc.appendChild(el('<div class="listitem"><div class="grow"><div class="t">'+fmtDate(e.start)+' → '+fmtDate(e.end)+'</div><div class="d"><span class="pill unit">'+un.split(' ')[0]+'</span> '+un.split(' ').slice(1).join(' ')+(e.summary?(' · '+e.summary):'')+'</div></div></div>'));});
+  body.appendChild(uc);
+  if(S.errors.length)body.appendChild(el('<div class="card"><div class="muted small">One or more calendars couldn’t be read. Re-check the link in the More tab — it must be the Airbnb “Export calendar” link ending in .ics</div></div>'));
 }
 
 /* ============================================================ BOOT ============================================================ */
