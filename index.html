@@ -203,7 +203,7 @@ function dueStatus(t){const d=daysBetween(t.next_due,todayISO());
 let TAB='dash';
 function render(){
   const app=$('#app');app.innerHTML='';
-  app.appendChild(el('<header class="top"><h1>🌊 Drift &amp; Stay Ops <span class="modepill">'+(MODE==='shared'?'Shared':'Demo')+'</span></h1><div class="sub">'+(MODE==='shared'?(USER?USER.email:''):'On this device · connect backend to share')+'</div></header>'));
+  app.appendChild(el('<header class="top"><h1>🌊 Drift &amp; Stay Ops <span class="modepill">'+(MODE==='shared'?'Shared':'Demo')+'</span></h1><div class="sub">'+(MODE==='shared'?'Shared · live for everyone':'On this device · connect backend to share')+'</div></header>'));
   const main=el('<div></div>');app.appendChild(main);
   ({dash:viewDash,units:viewUnits,issues:viewIssues,supply:viewSupplies,money:viewMoney,more:viewMore}[TAB])(main);
   app.appendChild(tabBar());
@@ -458,9 +458,7 @@ function viewMore(c){
 
   const sc=el('<div class="card"><h2>👥 Sharing &amp; backend</h2></div>');
   if(MODE==='shared'){
-    sc.appendChild(el('<div class="banner" style="background:#dff2e8;border-color:#a8dcc1;color:#1c6b48">Connected — data is shared live across everyone signed in.</div>'));
-    sc.appendChild(el('<div class="muted small">Signed in as '+(USER?USER.email:'')+'.</div>'));
-    const out=el('<button class="btn ghost block sm" style="margin-top:10px">Sign out</button>');out.onclick=async()=>{await sb.auth.signOut();location.reload();};sc.appendChild(out);
+    sc.appendChild(el('<div class="banner" style="background:#dff2e8;border-color:#a8dcc1;color:#1c6b48">Live &amp; shared — everyone with the link sees the same data, updated automatically. No sign-in needed.</div>'));
   }else{
     sc.appendChild(el('<div class="banner">You’re in <b>Demo</b> mode — data lives only on this device. Connect a free backend to share with the whole family.</div>'));
     const con=el('<button class="btn block">Connect shared backend</button>');con.onclick=()=>connectFlow();sc.appendChild(con);
@@ -539,15 +537,11 @@ function authScreen(msg){
   if(MODE==='shared'){
     try{
       sb=supabase.createClient(CFG.url,CFG.key);
-      const {data}=await sb.auth.getSession();
-      if(!data||!data.session){authScreen();sb.auth.onAuthStateChange((_e,s)=>{if(s)location.reload();});return;}
-      USER=data.session.user;
-    }catch(e){authScreen('Could not connect: '+e.message+'. Check your keys or use demo mode.');return;}
+    }catch(e){$('#app').innerHTML='<div class="card">Could not connect: '+e.message+'</div>';return;}
   }
   try{await loadAll();render();}
   catch(e){
-    if(MODE==='shared')authScreen('Connected, but could not load data. Did you run the SQL setup? ('+e.message+')');
-    else $('#app').innerHTML='<div class="card">Error loading: '+e.message+'</div>';
+    $('#app').innerHTML='<div class="card">Error loading: '+e.message+'</div>';
   }
 })();
 </script>
