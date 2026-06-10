@@ -249,16 +249,19 @@ function viewDash(c){
 function markDone(t){
   openModal('Mark done — '+t.title,(body,close)=>{
     body.appendChild(el('<div class="muted small">'+unitName(t.unit_id)+'</div>'));
-    body.appendChild(el('<label class="f">Who did it?</label>'));const who=el('<input placeholder="e.g. Joey" value="'+lastPerson()+'">');body.appendChild(who);
+    body.appendChild(el('<label class="f">When was it last done?</label>'));const when=el('<input type="date" value="'+todayISO()+'">');body.appendChild(when);
+    body.appendChild(el('<div class="muted small" style="margin:2px 0 4px">Set this to the real date it was last done — the next-due date updates from here.</div>'));
+    body.appendChild(el('<label class="f">Who did it? (optional)</label>'));const who=el('<input placeholder="e.g. Joey" value="'+lastPerson()+'">');body.appendChild(who);
     body.appendChild(el('<label class="f">Minutes spent</label>'));const mins=el('<input type="number" inputmode="numeric" placeholder="e.g. 15">');body.appendChild(mins);
     body.appendChild(el('<label class="f">Notes (optional)</label>'));const notes=el('<textarea placeholder="Anything worth remembering"></textarea>');body.appendChild(notes);
     body.appendChild(el('<label class="f">Photo (optional)</label>'));const photo=el('<input type="file" accept="image/*" capture="environment">');body.appendChild(photo);
     const save=el('<button class="btn block done" style="margin-top:14px">Log it</button>');
     save.onclick=async()=>{save.disabled=true;save.textContent='Saving…';
       try{const purl=await uploadPhoto(photo.files[0]);setLastPerson(who.value);
-        await DB.insert('task_logs',{task_id:t.id,unit_id:t.unit_id,done_by:who.value||null,done_on:todayISO(),minutes:Number(mins.value)||null,notes:notes.value||null,photo_url:purl});
-        if(who.value&&Number(mins.value)>0)await DB.insert('time_logs',{unit_id:t.unit_id,person:who.value,worked_on:todayISO(),minutes:Number(mins.value),activity:t.title});
-        await DB.update('tasks',t.id,{last_done:todayISO(),next_due:isoOff(t.frequency_days)});
+        const doneOn=when.value||todayISO();const _nd=new Date(doneOn+'T00:00:00');_nd.setDate(_nd.getDate()+t.frequency_days);const nextDue=_nd.toISOString().slice(0,10);
+        await DB.insert('task_logs',{task_id:t.id,unit_id:t.unit_id,done_by:who.value||null,done_on:doneOn,minutes:Number(mins.value)||null,notes:notes.value||null,photo_url:purl});
+        if(who.value&&Number(mins.value)>0)await DB.insert('time_logs',{unit_id:t.unit_id,person:who.value,worked_on:doneOn,minutes:Number(mins.value),activity:t.title});
+        await DB.update('tasks',t.id,{last_done:doneOn,next_due:nextDue});
         await loadAll();close();toast('Logged ✓');render();
       }catch(e){alert('Error: '+e.message);save.disabled=false;save.textContent='Log it';}};
     body.appendChild(save);
