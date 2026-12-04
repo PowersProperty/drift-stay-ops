@@ -6,15 +6,18 @@ It's a plain static site: one `index.html` plus `images/`. There's no build step
 ## Where the content came from
 - **Photos:** the 9 before/after photos Ashley Phelps emailed on May 15, 2026 (subject "Hydro"). They are resized for the web.
 - **Business details:** Hunter's interview notes (`Pressure_Washing_Field_Observations_v1.docx`) and the AI Systems pipeline sheet.
-- **Contact:** 205-728-9103 and ashley.hpcleans@gmail.com.
+- **Logo and banner:** Hunter's own artwork (`images/logo-full.jpg`, `logo-mark.jpg`, `banner.jpg`, `favicon.png`).
+- **Contact:** 205-728-9796 (the number on the logo) and ashley.hpcleans@gmail.com.
+- **Domain:** hydroperformancecleaning.com, registered at Namecheap on Hunter's account (`hpcleansllc`) on May 18, 2026, for 2 years.
 
 ## Confirm with Hunter or Ashley before launch
 - [x] Business name: Hydro Performance Cleaning (confirmed from the original Manus site, hydroclean-br7fqq9h.manus.space)
-- [ ] Real logo (the original Manus site only ever had a placeholder icon)
-- [ ] Phone number for calls and texts (205-728-9103) and the email address
+- [x] Real logo and services banner (added)
+- [x] Phone: 205-728-9796 (from the logo). The email is ashley.hpcleans@gmail.com.
 - [ ] Service area wording ("Birmingham, AL")
 - [ ] Service list. The photos show roof soft washing, but his notes say he limits roof work.
-- [ ] Insurance status, a logo, a Facebook page link and any reviews to add
+- [x] Licensed & Insured (stated on his banner)
+- [ ] Facebook page link and any reviews to add
 
 ## Quote form
 The form doesn't need a server. It opens the visitor's text or email app with their details filled in.
