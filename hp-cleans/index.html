@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>HP Cleans | Pressure Washing &amp; Soft Washing | Birmingham, AL</title>
-<meta name="description" content="HP Cleans: owner-operated pressure washing and soft washing for homes and businesses around Birmingham, AL. House washing, driveways, patios, roofs, pool decks and storefronts. Call or text 205-728-9103.">
-<meta property="og:title" content="HP Cleans | Pressure Washing &amp; Soft Washing">
+<title>Hydro Performance Cleaning | Pressure &amp; Soft Washing | Birmingham, AL</title>
+<meta name="description" content="Hydro Performance Cleaning: owner-operated pressure washing and soft washing for homes and businesses around Birmingham, AL. House washing, surface cleaning, roof washing and exterior cleaning. Call or text 205-728-9103.">
+<meta property="og:title" content="Hydro Performance Cleaning | Pressure &amp; Soft Washing">
 <meta property="og:description" content="House washing, driveways, patios, roofs and commercial cleaning. Call or text 205-728-9103 for a quote.">
 <meta property="og:image" content="images/house-wash.jpg">
 <meta name="theme-color" content="#0b2540">
@@ -68,9 +68,9 @@
 
   /* services */
   .services{background:var(--bg)}
-  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
-  @media (max-width:900px){.grid-3{grid-template-columns:1fr 1fr}}
-  @media (max-width:600px){.grid-3{grid-template-columns:1fr}}
+  .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+  @media (max-width:640px){.grid-2{grid-template-columns:1fr}}
+  .grid-2 .card img{aspect-ratio:16/10}
   .card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
   .card img{aspect-ratio:4/3;object-fit:cover;width:100%}
   .card-body{padding:20px 22px 24px}
@@ -146,9 +146,9 @@
 
 <header>
   <div class="wrap nav">
-    <a class="logo" href="#top" aria-label="HP Cleans home">
+    <a class="logo" href="#top" aria-label="Hydro Performance Cleaning home">
       <span class="logo-mark">HP</span>
-      <span>HP Cleans<small>High Performance Cleaning</small></span>
+      <span>Hydro Performance<small>Cleaning</small></span>
     </a>
     <nav class="nav-links">
       <a href="#services">Services</a>
@@ -185,30 +185,22 @@
         <h2>Exterior cleaning for homes and businesses</h2>
         <p>Low-pressure soft washing for siding and roofs, high-pressure surface cleaning for concrete and stone. The right method for each surface.</p>
       </div>
-      <div class="grid-3">
+      <div class="grid-2">
         <article class="card">
           <img src="images/house-wash.jpg" alt="Vinyl siding before and after house washing" loading="lazy">
           <div class="card-body"><h3>House Washing</h3><p>Soft wash removes green mildew, algae and grime from vinyl, brick and painted siding without damaging it.</p></div>
         </article>
         <article class="card">
-          <img src="images/driveway.jpg" alt="Concrete driveway before and after pressure washing" loading="lazy">
-          <div class="card-body"><h3>Driveways &amp; Concrete</h3><p>Driveways, sidewalks and walkways stripped of dirt, mildew and staining for a bright, even finish.</p></div>
+          <img src="images/driveway.jpg" alt="Concrete driveway before and after surface cleaning" loading="lazy">
+          <div class="card-body"><h3>Surface Cleaning</h3><p>Driveways, sidewalks, patios, pool decks and parking areas. Concrete, flagstone and brick brought back to their true color.</p></div>
         </article>
         <article class="card">
-          <img src="images/flagstone-patio.jpg" alt="Flagstone patio before and after cleaning" loading="lazy">
-          <div class="card-body"><h3>Patios, Porches &amp; Steps</h3><p>Flagstone, brick and concrete patios and steps brought back to their true color.</p></div>
+          <img src="images/roof-moss.jpg" alt="Moss-covered shingle roof before and after roof washing" loading="lazy">
+          <div class="card-body"><h3>Roof Washing</h3><p>Moss, lichen and black streaks treated gently on shingle and metal roofs. No high pressure on your roof.</p></div>
         </article>
         <article class="card">
-          <img src="images/roof-moss.jpg" alt="Moss-covered shingle roof before and after soft washing" loading="lazy">
-          <div class="card-body"><h3>Roof Soft Washing</h3><p>Moss, lichen and black streaks treated gently on shingle and metal roofs. No high pressure on your roof.</p></div>
-        </article>
-        <article class="card">
-          <img src="images/pool-deck.jpg" alt="Pool deck before and after pressure washing" loading="lazy">
-          <div class="card-body"><h3>Pool Decks</h3><p>Pool surrounds and coping cleaned up before swim season.</p></div>
-        </article>
-        <article class="card">
-          <img src="images/storefront.jpg" alt="Commercial storefront sidewalk before and after cleaning" loading="lazy">
-          <div class="card-body"><h3>Commercial &amp; HOA</h3><p>Storefronts, sidewalks, buildings and neighborhood entrances. One-time cleanings or recurring service.</p></div>
+          <img src="images/storefront.jpg" alt="Commercial storefront before and after exterior cleaning" loading="lazy">
+          <div class="card-body"><h3>Exterior Cleaning</h3><p>Storefronts, commercial buildings, neighborhood entrances, steps and walkways. One-time cleanings or recurring service.</p></div>
         </article>
       </div>
     </div>
@@ -238,7 +230,7 @@
   <section class="why">
     <div class="wrap">
       <div class="section-head">
-        <span class="kicker">Why HP Cleans</span>
+        <span class="kicker">Why Hydro Performance</span>
         <h2>The person who quotes your job is the person who does it</h2>
         <p>No rotating crews and no hand-offs. You deal with the owner from the first text to the final rinse.</p>
       </div>
@@ -287,12 +279,10 @@
         <div class="field">
           <label>What needs cleaning?</label>
           <div class="checks">
-            <label><input type="checkbox" name="svc" value="House washing"> House</label>
-            <label><input type="checkbox" name="svc" value="Driveway / concrete"> Driveway</label>
-            <label><input type="checkbox" name="svc" value="Patio / porch / steps"> Patio / porch</label>
-            <label><input type="checkbox" name="svc" value="Roof soft wash"> Roof</label>
-            <label><input type="checkbox" name="svc" value="Pool deck"> Pool deck</label>
-            <label><input type="checkbox" name="svc" value="Commercial"> Commercial</label>
+            <label><input type="checkbox" name="svc" value="House washing"> House Washing</label>
+            <label><input type="checkbox" name="svc" value="Surface cleaning"> Surface Cleaning</label>
+            <label><input type="checkbox" name="svc" value="Roof washing"> Roof Washing</label>
+            <label><input type="checkbox" name="svc" value="Exterior cleaning"> Exterior Cleaning</label>
           </div>
         </div>
         <div class="field"><label for="msg">Anything else?</label><textarea id="msg" name="msg" rows="4" placeholder="Approximate size, timing, gate codes, etc."></textarea></div>
@@ -309,9 +299,9 @@
 
 <footer>
   <div class="wrap">
-    <div><strong style="color:#fff">HP Cleans</strong> · Pressure Washing &amp; Soft Washing · Birmingham, AL</div>
+    <div><strong style="color:#fff">Hydro Performance Cleaning</strong> · Pressure Washing &amp; Soft Washing · Birmingham, AL</div>
     <div><a href="tel:+12057289103">205-728-9103</a> · <a href="mailto:ashley.hpcleans@gmail.com">ashley.hpcleans@gmail.com</a></div>
-    <div>© <span id="yr"></span> HP Cleans</div>
+    <div>© <span id="yr"></span> Hydro Performance Cleaning</div>
   </div>
 </footer>
 
@@ -344,7 +334,7 @@
     const name = f.name.value.trim(), phone = f.phone.value.trim();
     if (!name || !phone) { note.textContent = 'Please add your name and phone number.'; note.style.color = '#c0392b'; return; }
     const svcs = [...f.querySelectorAll('input[name=svc]:checked')].map(i => i.value).join(', ') || 'Not specified';
-    const body = `Quote request - HP Cleans\nName: ${name}\nPhone: ${phone}\nAddress: ${f.address.value.trim() || '-'}\nServices: ${svcs}\nNotes: ${f.msg.value.trim() || '-'}`;
+    const body = `Quote request - Hydro Performance Cleaning\nName: ${name}\nPhone: ${phone}\nAddress: ${f.address.value.trim() || '-'}\nServices: ${svcs}\nNotes: ${f.msg.value.trim() || '-'}`;
     const via = f.querySelector('input[name=via]:checked').value;
     window.location.href = via === 'email'
       ? `mailto:ashley.hpcleans@gmail.com?subject=${encodeURIComponent('Quote request from ' + name)}&body=${encodeURIComponent(body)}`

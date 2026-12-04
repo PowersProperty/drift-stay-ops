@@ -1,6 +1,6 @@
-# HP Cleans website (rebuild)
+# Hydro Performance Cleaning website (rebuild)
 
-This is a rebuild of the HP Cleans site. The original was made on Manus and went down when Manus deleted all accounts in August 2026.
+This is a rebuild of the Hydro Performance Cleaning site. The original was made on Manus and went down when Manus deleted all accounts in August 2026.
 It's a plain static site: one `index.html` plus `images/`. There's no build step and no server, so it can be hosted anywhere for free.
 
 ## Where the content came from
@@ -9,7 +9,8 @@ It's a plain static site: one `index.html` plus `images/`. There's no build step
 - **Contact:** 205-728-9103 and ashley.hpcleans@gmail.com.
 
 ## Confirm with Hunter or Ashley before launch
-- [ ] Business name and tagline ("HP Cleans", "High Performance Cleaning")
+- [x] Business name: Hydro Performance Cleaning (confirmed from the original Manus site, hydroclean-br7fqq9h.manus.space)
+- [ ] Real logo (the original Manus site only ever had a placeholder icon)
 - [ ] Phone number for calls and texts (205-728-9103) and the email address
 - [ ] Service area wording ("Birmingham, AL")
 - [ ] Service list. The photos show roof soft washing, but his notes say he limits roof work.
